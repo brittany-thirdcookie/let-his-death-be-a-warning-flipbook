@@ -10,22 +10,23 @@ Embedded as an `<iframe>` from a modal on the main LHDBAW Webflow site at [lethi
 
 - The 3D flipbook viewer (Real3D Flip Book v4.20+)
 - The comic book PDF (the actual "Let His Death Be A Warning" content)
-- Supporting assets (page-flip sound effects, cover images, custom CSS)
+- The vendor's bundled assets (PDF.js character maps) under `build/`
 
-## Structure (Phase 3 buildout pending)
+## Structure (Phase 3 buildout — June 2026)
 
 ```
 .
 ├── index.html              # Entry point loaded by the iframe
-├── build/                  # Compiled flipbook (production)
-│   ├── js/
-│   ├── css/
+├── build/                  # Vendor flipbook deploy (Real3D v4.20+) — bundled as-is
+│   ├── js/                 # flipbook.min.js + libs/ (PDF.js, three.js, etc.)
+│   ├── css/                # flipbook.min.css
 │   └── assets/
+│       └── cmaps/          # PDF.js character maps (CJK font support)
 └── content/                # LHDBAW-specific content
-    ├── pdf/                # The comic
-    ├── mp3/                # Page-flip sounds
-    └── images/             # Cover & UI assets
+    └── pdf/                # The comic
 ```
+
+> Sounds are disabled, so no `content/mp3/`. v4.20 ships its own CSS spinner/preloader, so no `content/images/` is needed.
 
 ## Hosting
 
@@ -33,6 +34,14 @@ Embedded as an `<iframe>` from a modal on the main LHDBAW Webflow site at [lethi
 - **Custom subdomain:** `flipbook.lethisdeathbeawarning.com`
 - **SSL:** Let's Encrypt (auto-provisioned by GitHub Pages)
 - **DNS record:** `flipbook` CNAME → `brittany-thirdcookie.github.io`
+
+## Configuration
+
+The viewer carries over the v3.35 config verbatim (`backgroundColor: #39253b`, `skin: dark`, `btnColor: #FFFDFE`, sounds off, and `btnPrint/Share/Expand/Toc` disabled) and initializes via v4.20's native `new FlipBook(el, options)` API — **no jQuery** (v4.20 dropped the dependency). v4.20 additions are limited to `rangeChunkSize: 256` (partial PDF loading, unit is KB). Two v3.35 details were modernized: `icons: "material"` was dropped (the Material set was removed in v3.28; v4.20 uses a built-in SVG set), and v3.35's CSS hack that hid the bottom menu's 9th button — confirmed to be the **Sound/Volume** toggle — is replaced by the clean `btnSound: { enabled: false }` API toggle.
+
+## Phase 4 handoff
+
+The main Webflow site's iframe embed must point to `https://flipbook.lethisdeathbeawarning.com/` (already CNAMEd). That change lives in the sibling [`let-his-death-be-a-warning`](https://github.com/brittany-thirdcookie/let-his-death-be-a-warning) repo's `custom-code/` and is **not** done here.
 
 ## Copyright
 

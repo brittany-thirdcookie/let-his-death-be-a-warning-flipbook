@@ -1,47 +1,77 @@
+<!-- =============================================
+     THIRD COOKIE — CODE LIBRARY
+     =============================================
+     File:         index.html
+     Type:         Entry point
+
+     Origin:       Webflow custom code + AWS S3 (v3.35 implementation)
+     Site/Project: Let His Death Be A Warning — Flipbook (flipbook.lethisdeathbeawarning.com)
+     Location:     Standalone GitHub Pages site, embedded as iframe from modal on lethisdeathbeawarning.com
+
+     Migrated:     May 2026 — rebuilt June 2026 (v3.35 → v4.20+)
+     Status:       Active
+
+     Description:
+     Real3D Flip Book v4.20+ viewer for the LHDBAW comic. Hosted on
+     GitHub Pages; loaded into the main Webflow site via iframe.
+
+     Dependencies:
+     Real3D Flip Book v4.20+ (licensed). No jQuery — v4.20 dropped the
+     jQuery dependency (v4.7); the viewer initializes via the vendor's
+     native `new FlipBook(el, options)` API.
+
+     Accessibility:
+     Vendor-controlled UI; WCAG review deferred to vendor. Flag any
+     obvious issues found during local test.
+
+     Last Updated: 2026-06-01
+     Updated By:   Brittany
+     ============================================= -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Let His Death Be A Warning — Flipbook (Deployment in Progress)</title>
-  <style>
-    :root {
-      color-scheme: dark;
-    }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #1a1a1a;
-      color: #f0f0f0;
-      padding: 2rem;
-      text-align: center;
-    }
-    main {
-      max-width: 480px;
-    }
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin: 0 0 0.75rem;
-      letter-spacing: -0.01em;
-    }
-    p {
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: #b0b0b0;
-      margin: 0;
-    }
-  </style>
+  <meta name="robots" content="noindex, nofollow">  <!-- iframe-loaded only; not for direct indexing -->
+  <title>Let His Death Be A Warning</title>
+
+  <link rel="stylesheet" type="text/css" href="build/css/flipbook.min.css">
+
+  <!-- Real3D Flip Book v4.20+ — single entry script. It self-locates its
+       folder and lazy-loads build/js/libs/* and build/assets/* as needed. -->
+  <script src="build/js/flipbook.min.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Flipbook deployment in progress</h1>
-    <p>This subdomain will host the Let His Death Be A Warning interactive flipbook once Phase 3 of the May 2026 code migration is complete.</p>
-  </main>
+  <div id="container"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var el = document.getElementById("container");
+      new FlipBook(el, {
+        // ── v3.35 carry-over (verbatim) ─────────────────────────────
+        pdfUrl: "content/pdf/Let-His-Death-Be-A-Warning-Preview.pdf",
+        sound: false,
+        flipSound: false,
+        backgroundColor: "#39253b",   // brand purple
+        skin: "dark",
+        btnPrint:  { enabled: false },
+        btnShare:  { enabled: false },
+        btnExpand: { enabled: false },
+        btnToc:    { enabled: false },
+        btnColor:  "#FFFDFE",
+
+        // v3.35 hid the bottom menu's 9th button via a CSS nth-child hack —
+        // confirmed by rendering the old v3.35 build, that button was the
+        // Sound/Volume toggle (orphaned because sound was disabled). v4.20
+        // exposes a clean API toggle, so we use it and drop the CSS hack:
+        btnSound: { enabled: false },
+        // NOTE: v3.35's `icons: "material"` is intentionally dropped — the
+        // Material icon set was removed in v3.28 and the option is a no-op
+        // in v4.20 (built-in SVG icon set is used regardless).
+
+        // ── v4.20 additions ─────────────────────────────────────────
+        rangeChunkSize: 256  // partial PDF loading; unit is KB (vendor default 256). 13 MB PDF.
+      });
+    });
+  </script>
 </body>
 </html>
